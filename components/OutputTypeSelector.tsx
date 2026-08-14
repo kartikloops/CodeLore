@@ -19,8 +19,8 @@ export default function OutputTypeSelector({
           aria-pressed={value === type.value}
           className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
             value === type.value
-              ? "border-foreground bg-foreground text-background"
-              : "border-foreground/20 hover:border-foreground/50"
+              ? "border-accent bg-accent text-accent-foreground"
+              : "border-white/10 hover:border-white/30"
           }`}
         >
           {type.emoji} {type.label}

@@ -17,7 +17,7 @@ export default function PresetButtons({
           type="button"
           disabled={disabled}
           onClick={() => onSelect(preset)}
-          className="rounded-full border border-foreground/20 px-3 py-1.5 text-sm transition-colors hover:border-foreground/50 disabled:opacity-40"
+          className="rounded-full border border-white/10 px-3 py-1.5 text-sm transition-colors hover:border-white/30 disabled:opacity-40"
         >
           {preset.label}
         </button>

@@ -19,8 +19,8 @@ export default function StyleSelector({
           aria-pressed={value === style.value}
           className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
             value === style.value
-              ? "border-foreground bg-foreground text-background"
-              : "border-foreground/20 hover:border-foreground/50"
+              ? "border-accent bg-accent text-accent-foreground"
+              : "border-white/10 hover:border-white/30"
           }`}
         >
           {style.emoji} {style.label}
