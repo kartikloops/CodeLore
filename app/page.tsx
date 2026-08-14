@@ -3,17 +3,23 @@
 import { useState } from "react";
 import StyleSelector from "@/components/StyleSelector";
 import OutputTypeSelector from "@/components/OutputTypeSelector";
-import type { OutputType, Style } from "@/lib/types";
+import PresetButtons from "@/components/PresetButtons";
+import type { OutputType, Preset, Style } from "@/lib/types";
 
 export default function Home() {
   const [input, setInput] = useState("");
   const [style, setStyle] = useState<Style>("fantasy");
   const [outputType, setOutputType] = useState<OutputType>("story");
+  const [flavor, setFlavor] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
 
-  async function handleGenerate() {
+  async function handleGenerate(overrides?: Pick<Preset, "style" | "outputType" | "flavor">) {
+    const effectiveStyle = overrides?.style ?? style;
+    const effectiveOutputType = overrides?.outputType ?? outputType;
+    const effectiveFlavor = overrides ? overrides.flavor : flavor;
+
     if (!input.trim() || loading) return;
 
     setLoading(true);
@@ -24,7 +30,12 @@ export default function Home() {
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ input, style, outputType }),
+        body: JSON.stringify({
+          input,
+          style: effectiveStyle,
+          outputType: effectiveOutputType,
+          flavor: effectiveFlavor,
+        }),
       });
       const data = await res.json();
 
@@ -38,6 +49,13 @@ export default function Home() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function handlePreset(preset: Preset) {
+    setStyle(preset.style);
+    setOutputType(preset.outputType);
+    setFlavor(preset.flavor);
+    handleGenerate(preset);
   }
 
   return (
@@ -59,17 +77,34 @@ export default function Home() {
 
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium text-foreground/70">Style</span>
-        <StyleSelector value={style} onChange={setStyle} />
+        <StyleSelector
+          value={style}
+          onChange={(s) => {
+            setStyle(s);
+            setFlavor(undefined);
+          }}
+        />
       </div>
 
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium text-foreground/70">Output</span>
-        <OutputTypeSelector value={outputType} onChange={setOutputType} />
+        <OutputTypeSelector
+          value={outputType}
+          onChange={(o) => {
+            setOutputType(o);
+            setFlavor(undefined);
+          }}
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-medium text-foreground/70">Presets</span>
+        <PresetButtons onSelect={handlePreset} disabled={loading} />
       </div>
 
       <button
         type="button"
-        onClick={handleGenerate}
+        onClick={() => handleGenerate()}
         disabled={!input.trim() || loading}
         className="w-full rounded-lg bg-foreground py-3 font-medium text-background transition-opacity disabled:opacity-40"
       >

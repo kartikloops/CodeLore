@@ -15,10 +15,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const { input, style, outputType } = body as {
+  const { input, style, outputType, flavor } = body as {
     input?: unknown;
     style?: unknown;
     outputType?: unknown;
+    flavor?: unknown;
   };
 
   if (typeof input !== "string" || !input.trim()) {
@@ -38,7 +39,12 @@ export async function POST(request: Request) {
   }
 
   try {
-    const prompt = buildPrompt(input.trim(), style as Style, outputType as OutputType);
+    const prompt = buildPrompt(
+      input.trim(),
+      style as Style,
+      outputType as OutputType,
+      typeof flavor === "string" ? flavor : undefined
+    );
     const text = await generateStory(prompt);
     return NextResponse.json({ text });
   } catch (error) {

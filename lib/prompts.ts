@@ -15,7 +15,12 @@ const OUTPUT_INSTRUCTIONS: Record<OutputType, string> = {
   comic: "Write a short comic script: panel-by-panel descriptions with dialogue, 5-8 panels.",
 };
 
-export function buildPrompt(input: string, style: Style, outputType: OutputType): string {
+export function buildPrompt(
+  input: string,
+  style: Style,
+  outputType: OutputType,
+  flavor?: string
+): string {
   return `You are a creative writer who transforms technical software artifacts (commit messages, error logs, code snippets) into fiction set in ${STYLE_DESCRIPTIONS[style]}.
 
 Technical input:
@@ -24,6 +29,6 @@ ${input}
 """
 
 Task: ${OUTPUT_INSTRUCTIONS[outputType]}
-
+${flavor ? `\nAdditional direction: ${flavor}\n` : ""}
 The technical concepts in the input (e.g. race conditions, connection failures, locks, retries) should map to real plot elements or conflicts in the story — don't just mention them literally. Give the piece a title on the first line, then a blank line, then the content. Do not include any preamble or explanation outside of the title and content.`;
 }
