@@ -5,6 +5,7 @@ import StyleSelector from "@/components/StyleSelector";
 import OutputTypeSelector from "@/components/OutputTypeSelector";
 import PresetButtons from "@/components/PresetButtons";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
+import ExamplePrompts from "@/components/ExamplePrompts";
 import type { OutputType, Preset, Style } from "@/lib/types";
 
 export default function Home() {
@@ -86,6 +87,11 @@ export default function Home() {
           rows={6}
           className="w-full resize-y rounded-lg border border-white/10 bg-black/20 p-3 font-mono text-sm outline-none placeholder:text-foreground/30 focus:border-accent/60"
         />
+
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-medium text-foreground/70">Try an example</span>
+          <ExamplePrompts onSelect={setInput} />
+        </div>
 
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium text-foreground/70">Style</span>
