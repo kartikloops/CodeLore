@@ -15,6 +15,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   async function handleGenerate(overrides?: Pick<Preset, "style" | "outputType" | "flavor">) {
     const effectiveStyle = overrides?.style ?? style;
@@ -50,6 +51,13 @@ export default function Home() {
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleCopy() {
+    if (!result) return;
+    await navigator.clipboard.writeText(result);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   }
 
   function handlePreset(preset: Preset) {
@@ -125,8 +133,25 @@ export default function Home() {
       {loading && <LoadingSkeleton />}
 
       {result && !loading && (
-        <div className="whitespace-pre-wrap rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-sm leading-relaxed shadow-xl shadow-black/20">
-          {result}
+        <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-6 shadow-xl shadow-black/20">
+          <div className="whitespace-pre-wrap text-sm leading-relaxed">{result}</div>
+          <div className="flex gap-2 border-t border-white/10 pt-4">
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="rounded-full border border-white/10 px-3 py-1.5 text-sm transition-colors hover:border-white/30"
+            >
+              {copied ? "Copied!" : "Copy"}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleGenerate()}
+              disabled={loading}
+              className="rounded-full border border-white/10 px-3 py-1.5 text-sm transition-colors hover:border-white/30 disabled:opacity-40"
+            >
+              Regenerate
+            </button>
+          </div>
         </div>
       )}
     </main>
