@@ -4,6 +4,7 @@ import { useState } from "react";
 import StyleSelector from "@/components/StyleSelector";
 import OutputTypeSelector from "@/components/OutputTypeSelector";
 import PresetButtons from "@/components/PresetButtons";
+import LoadingSkeleton from "@/components/LoadingSkeleton";
 import type { OutputType, Preset, Style } from "@/lib/types";
 
 export default function Home() {
@@ -121,7 +122,9 @@ export default function Home() {
         </p>
       )}
 
-      {result && (
+      {loading && <LoadingSkeleton />}
+
+      {result && !loading && (
         <div className="whitespace-pre-wrap rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-sm leading-relaxed shadow-xl shadow-black/20">
           {result}
         </div>
