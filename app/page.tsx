@@ -6,6 +6,7 @@ import OutputTypeSelector from "@/components/OutputTypeSelector";
 import PresetButtons from "@/components/PresetButtons";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
 import ExamplePrompts from "@/components/ExamplePrompts";
+import OutputCard from "@/components/OutputCard";
 import type { OutputType, Preset, Style } from "@/lib/types";
 
 export default function Home() {
@@ -16,6 +17,9 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
+  const [resultMeta, setResultMeta] = useState<{ style: Style; outputType: OutputType } | null>(
+    null
+  );
   const [copied, setCopied] = useState(false);
 
   async function handleGenerate(overrides?: Pick<Preset, "style" | "outputType" | "flavor">) {
@@ -47,6 +51,7 @@ export default function Home() {
       }
 
       setResult(data.text);
+      setResultMeta({ style: effectiveStyle, outputType: effectiveOutputType });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -138,27 +143,16 @@ export default function Home() {
 
       {loading && <LoadingSkeleton />}
 
-      {result && !loading && (
-        <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-6 shadow-xl shadow-black/20">
-          <div className="whitespace-pre-wrap text-sm leading-relaxed">{result}</div>
-          <div className="flex gap-2 border-t border-white/10 pt-4">
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="rounded-full border border-white/10 px-3 py-1.5 text-sm transition-colors hover:border-white/30"
-            >
-              {copied ? "Copied!" : "Copy"}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleGenerate()}
-              disabled={loading}
-              className="rounded-full border border-white/10 px-3 py-1.5 text-sm transition-colors hover:border-white/30 disabled:opacity-40"
-            >
-              Regenerate
-            </button>
-          </div>
-        </div>
+      {result && resultMeta && !loading && (
+        <OutputCard
+          text={result}
+          style={resultMeta.style}
+          outputType={resultMeta.outputType}
+          copied={copied}
+          loading={loading}
+          onCopy={handleCopy}
+          onRegenerate={() => handleGenerate()}
+        />
       )}
     </main>
   );
