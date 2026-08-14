@@ -9,6 +9,36 @@ export default function Home() {
   const [input, setInput] = useState("");
   const [style, setStyle] = useState<Style>("fantasy");
   const [outputType, setOutputType] = useState<OutputType>("story");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<string | null>(null);
+
+  async function handleGenerate() {
+    if (!input.trim() || loading) return;
+
+    setLoading(true);
+    setError(null);
+    setResult(null);
+
+    try {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ input, style, outputType }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error ?? "Something went wrong");
+      }
+
+      setResult(data.text);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-6 py-12">
@@ -39,11 +69,24 @@ export default function Home() {
 
       <button
         type="button"
-        disabled={!input.trim()}
+        onClick={handleGenerate}
+        disabled={!input.trim() || loading}
         className="w-full rounded-lg bg-foreground py-3 font-medium text-background transition-opacity disabled:opacity-40"
       >
-        Generate
+        {loading ? "Generating..." : "Generate"}
       </button>
+
+      {error && (
+        <p className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-500">
+          {error}
+        </p>
+      )}
+
+      {result && (
+        <div className="whitespace-pre-wrap rounded-lg border border-foreground/20 p-4 text-sm leading-relaxed">
+          {result}
+        </div>
+      )}
     </main>
   );
 }
